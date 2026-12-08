@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Core = everything that does NOT need Revit: module maths, size table, ID generator,
+    BOM builder, settings, and a tiny dependency-free .xlsx reader/writer.
+    Keeping it Revit-free means it can be unit-tested anywhere (see tests/CoreTests).
+
+    CoreTfm defaults to net10.0 (what Revit 2027 runs on). The tests override it
+    (-p:CoreTfm=net8.0) so they can also run on a machine that only has .NET 8.
+  -->
+  <PropertyGroup>
+    <CoreTfm Condition="'$(CoreTfm)' == ''">net10.0</CoreTfm>
+    <TargetFramework>$(CoreTfm)</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MH.SmartSwitchBoard.Core</RootNamespace>
+    <AssemblyName>MH.SmartSwitchBoard.Core</AssemblyName>
+  </PropertyGroup>
+
+  <!-- Factory defaults are embedded so the add-in still works if a Data file is deleted. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Defaults\settings.json" LogicalName="Defaults.settings.json" />
+    <EmbeddedResource Include="Defaults\bom_catalog.json" LogicalName="Defaults.bom_catalog.json" />
+    <EmbeddedResource Include="Defaults\Orbit_Switchboard_Dimensions.xlsx" LogicalName="Defaults.Orbit_Switchboard_Dimensions.xlsx" />
+  </ItemGroup>
+
+</Project>

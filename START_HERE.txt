@@ -1,0 +1,13 @@
+MH Smart Switch Board - Revit 2027 add-in (source package)
+
+This folder is the SOURCE. It has no installer yet - build it first:
+
+  1. Install the .NET 10 SDK (x64) once:  https://dotnet.microsoft.com/download/dotnet/10.0
+  2. Double-click  build.cmd   (needs internet the first time; takes a few minutes).
+     Unzip the WHOLE download to a normal folder first - do not run it from inside the zip.
+  3. It creates    dist\MH.SmartSwitchBoard_1.0.0.zip
+  4. Unzip that zip, close Revit, double-click  Install.cmd  inside it.
+  5. Start Revit 2027 -> "MH Switchboard" tab.
+
+If it fails, the window stays open. Send me the file  build-log.txt  (created next to build.cmd).
+Full guide: README.md

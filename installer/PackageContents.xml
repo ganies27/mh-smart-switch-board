@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Autodesk "bundle" manifest. Revit reads every *.bundle folder in
+  %AppData%\Autodesk\ApplicationPlugins at startup - no admin rights and no registry needed.
+  __VERSION__ is replaced by build.cmd.
+-->
+<ApplicationPackage SchemaVersion="1.0"
+                    AutodeskProduct="Revit"
+                    Name="MH Smart Switch Board"
+                    Description="Switch board placement, tags, dimensions, schedule and BOM export."
+                    AppVersion="__VERSION__"
+                    Author="Genesis Tech Engineers"
+                    ProductType="Application"
+                    ProductCode="{6D2C41B8-0E9A-4C57-8B13-7F5A92E0C4D1}"
+                    UpgradeCode="{A3E7F5C2-91B4-4D68-A0C3-5E1B8D72F946}"
+                    HelpFile="./Contents/Docs/README.md">
+  <CompanyDetails Name="Genesis Tech Engineers" Url="" Email="" />
+  <Components>
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2027" SeriesMax="R2027" />
+    <ComponentEntry AppName="MH Smart Switch Board"
+                    Version="__VERSION__"
+                    ModuleName="./Contents/MH.SmartSwitchBoard.addin"
+                    AppDescription="Switch board placement, tags, dimensions, schedule and BOM export."
+                    LoadOnCommandInvocation="False"
+                    LoadOnRevitStartup="True" />
+  </Components>
+</ApplicationPackage>

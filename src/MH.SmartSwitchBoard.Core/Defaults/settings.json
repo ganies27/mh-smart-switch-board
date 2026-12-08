@@ -1,0 +1,86 @@
+{
+  // ===========================================================================
+  //  MH Smart Switch Board - settings
+  //  Edit this file with Notepad and save; changes apply the next time you click a
+  //  button (no need to restart Revit). Lines starting with // are comments.
+  //  If you break the file the add-in falls back to the built-in defaults and says so.
+  // ===========================================================================
+
+  // Families the add-in places and tags. familyName/typeName must match the names
+  // inside Revit; "file" is the .rfa in the add-in's Families folder, which is
+  // loaded automatically when the project does not have the family yet.
+  "families": {
+    "board": { "familyName": "MH_Smart_Switch_Board", "typeName": "Type 1", "file": "MH_Smart_Switch_Board.rfa" },
+    "tag":   { "familyName": "MH_ID_SB",               "typeName": "2 mm",   "file": "MH_ID_SB.rfa" }
+  },
+
+  // Shared parameter names on the switch board family (as shown in its Properties palette).
+  "parameters": {
+    "id": "ID",
+    "module": "Module",
+    "height": "height",
+    "width": "width",
+    "switch6": "6A Switches",
+    "switch16": "16A Switches",
+    "switch20": "20A Switches",
+    "socket6": "6A Sockets",
+    "socket16": "16A Sockets",
+    "socket20": "20A Sockets",
+    "regulator1M": "1M Regulator",
+    "regulator2M": "2M Regulator"
+  },
+
+  "placement": {
+    // Default "Elevation from Level" for a new board (mm from the level / floor finish).
+    "defaultHeightMm": 1200,
+    // Quick-pick buttons in the pop-up.
+    "heightPresetsMm": [300, 450, 900, 1200, 1400],
+    // SB-01, SB-02 ...
+    "idPrefix": "SB-",
+    "idDigits": 2,
+    // Extra empty modules to keep in every board on top of what is used (0 = none).
+    "reserveModules": 0,
+    // What goes into the family's "Module" parameter (and so onto the tag / schedule):
+    //   "BoardSize"   = size of the box picked from the Excel table (e.g. 9 used -> 10)
+    //   "UsedModules" = exactly the modules used by switches/sockets (e.g. 9)
+    "moduleParameterShows": "BoardSize",
+    // Set to true if the board faces the wrong way after placement
+    // (depends on how the family's front was modelled).
+    "flipFacing": false,
+    // true  = Revit's own placement tool: while you move along a wall it shows the distances to the
+    //         walls on both sides; Space flips the side; the pop-up opens after the click.
+    // false = simple click mode (click a wall, or click an existing board to edit it).
+    "liveDimensions": true
+  },
+
+  "tags": {
+    // Default state of the "Keep leader" check box.
+    "keepLeaderDefault": false,
+    // Distance of the tag from the board, in millimetres ON PAPER (scales with the view scale).
+    "offsetPaperMm": 7
+  },
+
+  "dimensions": {
+    // Plan: dimension line distance from the wall face, millimetres on paper.
+    "offsetPaperMm": 9,
+    // "Behind" = dimension line on the far side of the wall (as in your sample image),
+    // "Front"  = on the room side.
+    "planSide": "Behind",
+    // Elevation / section: horizontal distance of the height dimension from the board, paper mm.
+    "elevationOffsetPaperMm": 10
+  },
+
+  "schedule": {
+    "name": "Switch Board Schedule",
+    "showHeight": true,
+    // Add "Regulators 1M / 2M" columns (the sample schedule does not have them).
+    "includeRegulators": false
+  },
+
+  "bom": {
+    // Hide BOM lines whose quantity is zero.
+    "hideZeroRows": true,
+    // Ask to open the file after saving.
+    "offerToOpen": true
+  }
+}

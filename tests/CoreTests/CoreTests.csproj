@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A plain console app instead of xunit/nunit so the tests run with nothing but the .NET SDK. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <CoreTfm Condition="'$(CoreTfm)' == ''">net10.0</CoreTfm>
+    <TargetFramework>$(CoreTfm)</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MH.SmartSwitchBoard.Core\MH.SmartSwitchBoard.Core.csproj" />
+  </ItemGroup>
+
+</Project>

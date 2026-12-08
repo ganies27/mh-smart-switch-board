@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Revit add-in manifest. "Assembly" is relative to this file: the installer puts the .addin
+  and the DLLs in the same folder (Contents\ inside the .bundle).
+  The GUID identifies the add-in to Revit; keep it unchanged between versions.
+-->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>MH Smart Switch Board</Name>
+    <Assembly>MH.SmartSwitchBoard.dll</Assembly>
+    <FullClassName>MH.SmartSwitchBoard.App</FullClassName>
+    <AddInId>3F0B7A52-6C1E-4B8F-9A47-2D5E8C1B7A90</AddInId>
+    <VendorId>MH</VendorId>
+    <VendorDescription>MH Smart Switch Board - switch board placement, tagging, dimensions, schedule and BOM</VendorDescription>
+  </AddIn>
+</RevitAddIns>

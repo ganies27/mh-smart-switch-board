@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Revit 2027 runs on .NET 10 (Windows). WPF is used for the pop-up and the dockable panel. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MH.SmartSwitchBoard</RootNamespace>
+    <AssemblyName>MH.SmartSwitchBoard</AssemblyName>
+    <Version>1.0.0</Version>
+    <PlatformTarget>x64</PlatformTarget>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Copy our own dependencies (Core.dll) next to the add-in DLL. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Revit API reference assemblies from NuGet (they match the Revit 2027 install).
+      ExcludeAssets="runtime" = compile against them but never copy RevitAPI.dll into our
+      folder: Revit must always use its own copy.
+      "2027.*" picks the newest 2027.x package; any 2027.x works with Revit 2027.3.
+    -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2027.*" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2027.*" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MH.SmartSwitchBoard.Core\MH.SmartSwitchBoard.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Ribbon icons are compiled in; loaded in App.cs via GetManifestResourceStream. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Icons\*.png" LogicalName="Icons.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!--
+    Files that travel with the add-in. They are copied next to the DLL on build and picked up by
+    the installer from the build output:
+      Families\  the two .rfa files (loaded into a project automatically when missing)
+      Data\      settings.json, bom_catalog.json and the Orbit size table (editable by the user)
+  -->
+  <ItemGroup>
+    <Content Include="Content\Families\*.rfa" Link="Families\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\MH.SmartSwitchBoard.Core\Defaults\settings.json" Link="Data\settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\MH.SmartSwitchBoard.Core\Defaults\bom_catalog.json" Link="Data\bom_catalog.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\MH.SmartSwitchBoard.Core\Defaults\Orbit_Switchboard_Dimensions.xlsx" Link="Data\Orbit_Switchboard_Dimensions.xlsx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="MH.SmartSwitchBoard.addin" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

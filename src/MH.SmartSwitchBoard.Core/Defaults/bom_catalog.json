@@ -1,0 +1,57 @@
+{
+  // ===========================================================================
+  //  BOM catalog: item codes and descriptions used in the Excel BOM.
+  //  Placeholders:  {amp}  rating (6 / 16 / 20)     {modules}  module count
+  //                 {w} {h} {d}  box width / height / depth in mm (from the Excel size table)
+  //  The wording below is copied from the BOM format in your brief.
+  // ===========================================================================
+
+  "switches": [
+    { "rating": 6,  "category": "Switch", "code": "SW-6A",  "unit": "Nos.", "remarks": "Rating 6A",
+      "description": "Modular switch 6 A, 1 way, 230 V AC, 1 module, ISI marked, fitted with cover plate in a concealed GI box" },
+    { "rating": 16, "category": "Switch", "code": "SW-16A", "unit": "Nos.", "remarks": "Rating 16A",
+      "description": "Modular switch 16 A, 1 way, 230 V AC, 1 module, ISI marked, fitted with cover plate in a concealed GI box" },
+    { "rating": 20, "category": "Switch", "code": "SW-20A", "unit": "Nos.", "remarks": "Rating 20A",
+      "description": "Modular switch 20 A, 1 way, 230 V AC, 1 module, ISI marked, fitted with cover plate in a concealed GI box" }
+  ],
+
+  "sockets": [
+    { "rating": 6,  "category": "Socket", "code": "SK-6A",  "unit": "Nos.", "remarks": "Rating 6A",
+      "description": "Modular 6 A, 3 pin (2P + E) socket with shutter, 230 V AC, 1 module, ISI marked, fitted with cover plate in a concealed GI box" },
+    { "rating": 16, "category": "Socket", "code": "SK-16A", "unit": "Nos.", "remarks": "Rating 16A",
+      "description": "Modular 16 A, 3 pin (2P + E) socket with shutter, 230 V AC, 1 module, ISI marked, fitted with cover plate in a concealed GI box" },
+    { "rating": 20, "category": "Socket", "code": "SK-20A", "unit": "Nos.", "remarks": "Rating 20A",
+      "description": "Modular 20 A, 3 pin (2P + E) heavy duty socket, 230 V AC, 1 module, ISI marked, fitted with cover plate in a concealed GI box" }
+  ],
+
+  // Not in your sample BOM: the family has "1M Regulator" / "2M Regulator" parameters,
+  // so they are listed too (only when a board actually has some). Wording is a suggestion.
+  "regulators": [
+    { "modules": 1, "category": "Regulator", "code": "RG-1M", "unit": "Nos.", "remarks": "1 module",
+      "description": "Modular fan regulator, 1 module, 230 V AC, ISI marked, fitted with cover plate in a concealed GI box" },
+    { "modules": 2, "category": "Regulator", "code": "RG-2M", "unit": "Nos.", "remarks": "2 module",
+      "description": "Modular fan regulator, 2 module, 230 V AC, ISI marked, fitted with cover plate in a concealed GI box" }
+  ],
+
+  // One line per box size that is used in the model. Remarks list the board IDs.
+  "giBox": {
+    "category": "GI Box", "unit": "Nos.",
+    "code": "GB-{modules}M",
+    "description": "Concealed GI modular box, {modules} module, {w} x {h} x {d} mm, 1.6 mm GI sheet, with earthing screw and knock-outs, fixed flush in the panel"
+  },
+
+  "coverPlate": {
+    "category": "GI Box", "unit": "Nos.",
+    "code": "CP-{modules}M",
+    "description": "Modular cover plate with frame, {modules} module, white",
+    "remarksPrefix": "for "
+  },
+
+  // Empty module slots (box size minus modules used), summed over all boards.
+  "blankPlate": {
+    "category": "GI Box", "unit": "Nos.",
+    "code": "BP-1M",
+    "description": "Blank plate, 1 module (spare modules in the boards)",
+    "remarks": "Spare modules in the boards"
+  }
+}
