@@ -18,6 +18,24 @@ internal static class BoardFamily
         return GetSymbol(doc, BuiltInCategory.OST_ElectricalFixtures, fam, "switch board");
     }
 
+    /// <summary>
+    /// Reload the board family from the add-in's Families folder over the project's copy
+    /// (used to upgrade a project to the 3D family). Placed boards keep their values.
+    /// Call inside a transaction.
+    /// </summary>
+    public static void ReloadBoardFamily(Document doc)
+    {
+        var fam = Env.Settings.Families.Board;
+        var path = System.IO.Path.Combine(Env.FamilyDir, fam.File);
+        if (!System.IO.File.Exists(path))
+            throw new UserMessageException("The switch board family file was not found:\n" + path);
+
+        bool ok = doc.LoadFamily(path, new SilentFamilyLoadOptions(), out Family? loaded);
+        if (!ok && loaded == null)
+            throw new UserMessageException(
+                $"Revit could not reload \"{fam.File}\". The family may have been saved in a newer Revit than this one.");
+    }
+
     // ------------------------------------------------------------------------ tag
 
     /// <summary>The tag type to use: the one picked in the panel, else settings.families.tag.typeName.</summary>

@@ -35,6 +35,13 @@ public sealed class ParameterNames
     public string Regulator1M { get; set; } = "1M Regulator";
     public string Regulator2M { get; set; } = "2M Regulator";
 
+    /// <summary>3D plate: one integer per module position, e.g. "SB Slot 01" ... "SB Slot 24".</summary>
+    public string SlotFormat { get; set; } = "SB Slot {0:00}";
+    public string Columns { get; set; } = "SB Columns";
+    public string Rows { get; set; } = "SB Rows";
+
+    public string SlotName(int number) => string.Format(System.Globalization.CultureInfo.InvariantCulture, SlotFormat, number);
+
     public string SwitchName(int rating) => rating switch { 6 => Switch6, 16 => Switch16, 20 => Switch20, _ => "" };
     public string SocketName(int rating) => rating switch { 6 => Socket6, 16 => Socket16, 20 => Socket20, _ => "" };
 }
@@ -54,6 +61,16 @@ public sealed class PlacementSettings
 
     public bool ModuleIsBoardSize =>
         !string.Equals(ModuleParameterShows, "UsedModules", StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>The realistic 3D plate (switches, sockets and blank plates shown in 3D views).</summary>
+public sealed class Model3DSettings
+{
+    /// <summary>false = the add-in leaves the slot parameters alone.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Device order on the plate, left to right, top row first.</summary>
+    public List<string> Order { get; set; } = new(SlotLayout.DefaultOrder);
 }
 
 public sealed class TagSettings
@@ -95,6 +112,7 @@ public sealed class AppSettings
     public FamilySettings Families { get; set; } = new();
     public ParameterNames Parameters { get; set; } = new();
     public PlacementSettings Placement { get; set; } = new();
+    public Model3DSettings Model3D { get; set; } = new();
     public TagSettings Tags { get; set; } = new();
     public DimensionSettings Dimensions { get; set; } = new();
     public ScheduleSettings Schedule { get; set; } = new();

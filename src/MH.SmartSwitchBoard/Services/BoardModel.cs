@@ -155,6 +155,31 @@ internal static class BoardModel
     /// Must be called inside an open transaction. Returns the names of parameters that
     /// were missing or read-only, so the caller can tell the user instead of failing silently.
     /// </summary>
+    /// <summary>True when the board's family has the 3D plate slots (the 3D family version).</summary>
+    public static bool Has3DSlots(FamilyInstance fi) =>
+        ParamUtil.Find(fi, Env.Settings.Parameters.SlotName(1)) != null;
+
+    /// <summary>
+    /// Write the 3D plate layout: grid size plus one device code per module position.
+    /// Returns false if the family has no slots (older family) or 3D is switched off in settings.
+    /// </summary>
+    public static bool Apply3D(FamilyInstance fi, BoardCounts counts, BoardSize size)
+    {
+        var settings = Env.Settings;
+        if (!settings.Model3D.Enabled || !Has3DSlots(fi)) return false;
+
+        var p = settings.Parameters;
+        var layout = SlotLayout.Build(counts, size, settings.Model3D.Order);
+        if (layout.Warning != null) Log.Note($"3D layout for {ReadId(fi)}: {layout.Warning}");
+
+        // Grid first: the family positions the slots from these two numbers.
+        ParamUtil.SetInt(fi, p.Columns, layout.Columns);
+        ParamUtil.SetInt(fi, p.Rows, layout.Rows);
+        for (int i = 0; i < layout.Slots.Count; i++)
+            ParamUtil.SetInt(fi, p.SlotName(i + 1), (int)layout.Slots[i]);
+        return true;
+    }
+
     public static List<string> Apply(FamilyInstance fi, string id, BoardCounts counts, BoardSizing sizing, double heightMm)
     {
         var p = Env.Settings.Parameters;
@@ -184,6 +209,9 @@ internal static class BoardModel
             Req(ParamUtil.SetLengthMm(fi, p.Width, sizing.Size.WidthMm), p.Width);
             Req(ParamUtil.SetLengthMm(fi, p.Height, sizing.Size.HeightMm), p.Height);
         }
+
+        // 3D plate: which device sits in which module position (families without slots are skipped).
+        if (sizing.Size != null) Apply3D(fi, counts, sizing.Size);
 
         // "Elevation from Level" = height from the floor finish.
         var elev = fi.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM);

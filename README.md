@@ -38,7 +38,10 @@ If Windows blocks the DLL (downloaded zip): right-click the zip → Properties �
 | **Assign Dimensions** | Separate button, as requested. Plan: chain along the wall (wall end → boards → wall end). Section / elevation: height above the level. Running it again replaces its own dimensions (they carry the comment `MH_SB_AUTO_DIM`); your own dimensions are never touched. |
 | **Create Schedule** | "Switch Board Schedule": ID · Modules · Switches 6/16/20 A · Sockets 6/16/20 A · Height. Live (updates by itself). If it already exists you can open it or recreate it, never a duplicate. |
 | **Export BOM** | Whole project → Excel (A4 landscape, print-ready): switches, sockets, GI boxes, cover plates, blank plates. Warns about boards that could not be sized. |
+| **Update 3D** | 3D views show each board's real plate: rocker switches (red indicator on 16/20 A), 3-pin sockets, regulator knobs and blank plates, in the order and rows the counts give. Plans, sections and elevations keep the green symbol. New and edited boards update by themselves; this button upgrades older projects (it reloads the 3D family if needed, keeping every board's values) and refreshes all boards, e.g. after changing `model3D.order`. |
 | panel → **Fix IDs** | After copy/paste two boards can share an ID. This renumbers the later one (you confirm the list first). |
+
+![3D plate in Revit: 12M board with switches, regulator and 16 A sockets](docs/3d-plate.png)
 
 **Rules built in**
 
@@ -47,6 +50,9 @@ If Windows blocks the DLL (downloaded zip): right-click the zip → Properties �
   Its width/height are written to the family's `width` / `height`.
 - IDs are `SB-01`, `SB-02`, … continuing from the highest number in the project.
 - Blank plates in the BOM = board size − modules used, summed over all boards.
+- 3D plate rows come from the plate height in the Orbit table: 12M = 2 x 6, 16M = 2 x 8, 18M = 3 x 6,
+  20M = 2 x 10, 24M = 3 x 8, smaller boards one row. Devices fill left to right, top row first; a socket or
+  2-module regulator is never split over two rows; spare positions get blank plates.
 
 ## 3. Settings you can change (no rebuild, no Revit restart)
 
@@ -55,7 +61,7 @@ never stops the add-in: it falls back to built-in defaults and tells you.
 
 | File | Controls |
 |---|---|
-| `settings.json` | Family / type names, **shared-parameter names**, default height (1200 mm) and height chips, ID prefix and digits, reserve modules, what the *Module* parameter shows (`BoardSize` or `UsedModules`), flip facing, tag offset, dimension side and offsets, schedule name / columns, BOM options. Every key is commented. |
+| `settings.json` | Family / type names, **shared-parameter names**, 3D plate on/off and device order (`model3D`), default height (1200 mm) and height chips, ID prefix and digits, reserve modules, what the *Module* parameter shows (`BoardSize` or `UsedModules`), flip facing, tag offset, dimension side and offsets, schedule name / columns, BOM options. Every key is commented. |
 | `bom_catalog.json` | BOM wording: item codes (SW-6A…, SK-16A…, GB-10M, CP-10M, BP-1M), descriptions, units, remarks. |
 | `Orbit_Switchboard_Dimensions.xlsx` | The board size table. Replace with an updated sheet of the same layout and it is used at once. |
 
@@ -82,6 +88,7 @@ src/MH.SmartSwitchBoard.Core        pure logic, no Revit: tested, safe to edit
   Logic/ModuleCalculator.cs           modules → board size, error messages
   Logic/SizeTable.cs                  reads the Orbit Excel
   Logic/BoardIds.cs                   SB-01 numbering, duplicates
+  Logic/SlotLayout.cs                 counts -> which device sits in which plate position (3D)
   Bom/*                               BOM lines + the Excel layout
   Xlsx/*                              small built-in .xlsx reader / writer (no Excel needed)
   Config/AppSettings.cs               every setting and its default
@@ -95,7 +102,10 @@ src/MH.SmartSwitchBoard             Revit layer
   Services/ActionBridge.cs            panel buttons → Revit (ExternalEvent), one button→action table
   UI/BoardDialog.xaml                 the pop-up        UI/DockPane.xaml   the side panel
   UI/Theme.xaml                       colours and button styles for both
+  Services/Update3DAction.cs          upgrade old projects to the 3D family, refresh all plates
   Content/Families/*.rfa              the two families, loaded into a project when missing
+
+tools/FamilyBuilder                 how the 3D plate was built into the board family (see its README)
 ```
 
 Why the panel talks to Revit through `ActionBridge`: Revit only lets add-ins change the model from inside its own

@@ -82,6 +82,18 @@
                     </StackPanel>
                 </Border>
 
+                <!-- 3D plate -->
+                <TextBlock Text="3D PLATE" Style="{StaticResource SectionTitle}"/>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Button x:Name="Update3DButton" Style="{StaticResource SecondaryButton}" Content="Update 3D"
+                                Click="Update3D_Click"
+                                ToolTip="Loads the 3D family if this project has the old one, then refreshes the 3D plate of every board."/>
+                        <TextBlock Style="{StaticResource Caption}" Margin="2,8,0,0"
+                                   Text="3D views show the real switches, sockets and blank plates. New and edited boards update by themselves; use this for older projects."/>
+                    </StackPanel>
+                </Border>
+
                 <!-- 4. Output -->
                 <TextBlock Text="4  SCHEDULE AND BOM" Style="{StaticResource SectionTitle}"/>
                 <Border Style="{StaticResource Card}">

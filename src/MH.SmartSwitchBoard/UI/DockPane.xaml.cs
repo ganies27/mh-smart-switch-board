@@ -113,6 +113,8 @@ internal partial class DockPane : UserControl
 
     private void FixIds_Click(object sender, RoutedEventArgs e) => ActionBridge.Raise(ActionKind.FixIds);
 
+    private void Update3D_Click(object sender, RoutedEventArgs e) => ActionBridge.Raise(ActionKind.Update3D);
+
     private void Refresh_Click(object sender, RoutedEventArgs e) => ActionBridge.Raise(ActionKind.Refresh);
 
     private void ShowBoard_Click(object sender, RoutedEventArgs e)

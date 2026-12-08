@@ -94,8 +94,12 @@ public class App : IExternalApplication
         panel.AddItem(place);
         panel.AddStackedItems(edit, tags, dims);
         panel.AddSeparator();
+        var update3d = Button("MH_SB_Update3D", "Update\n3D", typeof(Update3DCommand), "cube",
+            "Load the 3D switch board family if needed and refresh the 3D plate of every board.");
+
         panel.AddItem(schedule);
         panel.AddItem(bom);
+        panel.AddItem(update3d);
     }
 
     /// <summary>Reads a PNG compiled into the DLL (Resources\Icons\*.png). Missing icon = text-only button.</summary>

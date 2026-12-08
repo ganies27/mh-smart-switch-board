@@ -27,7 +27,21 @@
     "socket16": "16A Sockets",
     "socket20": "20A Sockets",
     "regulator1M": "1M Regulator",
-    "regulator2M": "2M Regulator"
+    "regulator2M": "2M Regulator",
+    // 3D plate parameters on the family (one per module position, plus the grid size).
+    "slotFormat": "SB Slot {0:00}",
+    "columns": "SB Columns",
+    "rows": "SB Rows"
+  },
+
+  // Realistic 3D plate: in 3D views each board shows its real switches, sockets, regulators
+  // and blank plates. Plan and elevation views keep the simple symbol.
+  "model3D": {
+    // false = do not write the slot parameters (the board then shows only blank plates in 3D).
+    "enabled": true,
+    // Device order on the plate, left to right, top row first. A 2-module device is never split
+    // over two rows. Names: Switch6, Switch16, Switch20, Regulator1M, Regulator2M, Socket6, Socket16, Socket20
+    "order": ["Switch6", "Switch16", "Switch20", "Regulator1M", "Regulator2M", "Socket6", "Socket16", "Socket20"]
   },
 
   "placement": {

@@ -87,3 +87,13 @@ public class BomCommand : IExternalCommand
         return Result.Succeeded;
     }
 }
+
+[Transaction(TransactionMode.Manual)]
+public class Update3DCommand : IExternalCommand
+{
+    public Result Execute(ExternalCommandData data, ref string message, ElementSet elements)
+    {
+        Actions.Run(ActionKind.Update3D, data.Application);
+        return Result.Succeeded;
+    }
+}

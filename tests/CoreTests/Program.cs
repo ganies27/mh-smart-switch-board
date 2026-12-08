@@ -41,6 +41,57 @@ var xlsxOnDisk = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", 
 if (File.Exists(xlsxOnDisk))
     Eq(SizeTable.LoadXlsx(xlsxOnDisk).Sizes.Count, 12, "size table from file on disk");
 
+// ---------------------------------------------------------------- 3D plate layout
+string L(PlateLayout p) => string.Concat(p.Slots.Take(p.Columns * p.Rows).Select(c => c switch
+{
+    SlotCode.Empty => '.', SlotCode.Blank => 'b',
+    SlotCode.Switch6 or SlotCode.Switch16 or SlotCode.Switch20 => 's',
+    SlotCode.Socket6 or SlotCode.Socket16 or SlotCode.Socket20 => 'K',
+    SlotCode.Regulator1M => 'r', SlotCode.Regulator2M => 'R', _ => '?'
+}));
+(int mod, int cols, int nrows)[] grids = { (1, 1, 1), (3, 3, 1), (4, 4, 1), (6, 6, 1), (8, 8, 1), (10, 10, 1), (12, 6, 2), (16, 8, 2), (18, 6, 3), (20, 10, 2), (24, 8, 3) };
+foreach (var (mod, cols, nrows) in grids)
+{
+    var pl = SlotLayout.Build(new BoardCounts { Switch6 = 1 }, table.Find(mod)!);
+    Eq((pl.Columns, pl.Rows), (cols, nrows), $"{mod}M plate grid");
+    Eq(pl.Slots.Count, SlotLayout.MaxSlots, $"{mod}M slot list length");
+}
+var lay = SlotLayout.Build(new BoardCounts { Switch6 = 2, Socket6 = 1 }, table.Find(4)!);
+Eq(L(lay), "ssK.", "4M: 2 switches + socket (right half empty)");
+lay = SlotLayout.Build(new BoardCounts { Switch6 = 1, Socket16 = 1 }, table.Find(4)!);
+Eq(L(lay), "sK.b", "4M: switch, socket, one blank");
+lay = SlotLayout.Build(new BoardCounts { Switch6 = 3, Socket6 = 4 }, table.Find(12)!);
+Eq(L(lay), "sssK.b" + "K.K.K.", "12M: socket never split, gap gets a blank");
+Check(lay.Warning == null, "12M layout without warning");
+lay = SlotLayout.Build(new BoardCounts { Switch6 = 4, Socket6 = 3, Regulator1M = 1 }, table.Find(12)!);
+Eq(L(lay), "ssssrb" + "K.K.K.", "12M: regulator after switches");
+lay = SlotLayout.Build(new BoardCounts { Switch6 = 1, Socket6 = 8 }, table.Find(18)!);
+Eq(L(lay), "sK.K.b" + "K.K.K." + "K.K.K.", "18M: 1 switch + 8 sockets");
+lay = SlotLayout.Build(new BoardCounts { Socket6 = 2, Switch6 = 4 }, table.Find(8)!, new[] { "Socket6", "Switch6" });
+Eq(L(lay), "K.K.ssss", "custom order: sockets first");
+lay = SlotLayout.Build(new BoardCounts { Switch6 = 1, Socket6 = 5 }, table.Find(12)!, new[] { "Socket6", "Switch6" });
+Eq(L(lay), "K.K.K." + "K.K.sb", "sockets first, 12M");
+lay = SlotLayout.Build(new BoardCounts { Socket6 = 1, Switch6 = 9 }, table.Find(12)!, new[] { "Socket6", "Switch6" });
+Eq(L(lay), "K.ssss" + "sssssb", "sockets first then switches wrap");
+lay = SlotLayout.Build(new BoardCounts { Switch6 = 3, Socket6 = 3, Regulator2M = 1 }, table.Find(12)!, new[] { "Switch6", "Socket6", "Regulator2M" });
+Eq(L(lay), "sssK.b" + "K.K.R.", "2M regulator never split");
+Check(SlotLayout.Build(new BoardCounts { Switch6 = 24 }, table.Find(24)!).Slots.All(x => x == SlotCode.Switch6), "24 switches fill 24M");
+Check(SlotLayout.Build(new BoardCounts { Switch6 = 1 }, table.Find(1)!).Slots.Skip(1).All(x => x == SlotCode.Empty), "slots outside the board are empty");
+// Every valid board from the module rules fits its plate, in the default order.
+var rnd = new Random(7);
+int layoutProblems = 0;
+for (int i = 0; i < 3000; i++)
+{
+    var cnt = new BoardCounts { Switch6 = rnd.Next(0, 9), Switch16 = rnd.Next(0, 3), Socket6 = rnd.Next(0, 5), Socket16 = rnd.Next(0, 3), Regulator1M = rnd.Next(0, 2), Regulator2M = rnd.Next(0, 2) };
+    var e = ModuleCalculator.Evaluate(cnt, table);
+    if (!e.IsValid) continue;
+    var p = SlotLayout.Build(cnt, e.Size!);
+    int placed = p.Slots.Count(x => x is not SlotCode.Empty and not SlotCode.Blank);
+    int expect = cnt.TotalSwitches + cnt.TotalSockets + cnt.TotalRegulators;
+    if (placed != expect || p.Warning != null) layoutProblems++;
+}
+Eq(layoutProblems, 0, "random valid boards all fit their plate in the default order");
+
 // ---------------------------------------------------------------- Module maths (rules from the brief)
 BoardCounts C(int s6 = 0, int s16 = 0, int s20 = 0, int k6 = 0, int k16 = 0, int k20 = 0, int r1 = 0, int r2 = 0) =>
     new() { Switch6 = s6, Switch16 = s16, Switch20 = s20, Socket6 = k6, Socket16 = k16, Socket20 = k20, Regulator1M = r1, Regulator2M = r2 };

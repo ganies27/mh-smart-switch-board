@@ -13,6 +13,7 @@ internal enum ActionKind
     Schedule,
     Bom,
     FixIds,
+    Update3D,
     Select,
     Refresh
 }
@@ -55,6 +56,9 @@ internal static class Actions
                     break;
                 case ActionKind.FixIds:
                     Safe.Run("Fix IDs", () => FixIdsAction.Run(app));
+                    break;
+                case ActionKind.Update3D:
+                    Safe.Run("Update 3D", () => Update3DAction.Run(app));
                     break;
                 case ActionKind.Select:
                     Safe.Run("Show board", () => SelectBoard(app, elementId));
