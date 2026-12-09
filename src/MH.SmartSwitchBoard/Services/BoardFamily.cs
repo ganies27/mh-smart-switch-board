@@ -36,6 +36,50 @@ internal static class BoardFamily
                 $"Revit could not reload \"{fam.File}\". The family may have been saved in a newer Revit than this one.");
     }
 
+    /// <summary>Material the family ships with for each material parameter (version 2 and later).</summary>
+    private static readonly (string Param, string Material)[] DefaultMaterials =
+    {
+        ("SB Plate Material", "MH SB Plastic White"),
+        ("SB Device Material", "MH SB Plastic White"),
+        ("SB Accent Material", "MH SB Plastic Black"),
+        ("SB Indicator Material", "MH SB Indicator Red"),
+    };
+
+    /// <summary>Materials of the first 3D plate. They have no render appearance (dark grey in Realistic views).</summary>
+    private static readonly HashSet<string> OldMaterials = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "MH SB White", "MH SB Black", "MH SB Red"
+    };
+
+    /// <summary>
+    /// After reloading the family: a reload keeps the project's type values, so board types still point
+    /// at the old materials and the old version number. Re-point every board type that still uses the old
+    /// (or no) materials to the family's new ones, and stamp the current 3D version. Materials a user chose
+    /// themselves are left alone. Call inside a transaction.
+    /// </summary>
+    public static void UpgradeBoardTypes(Document doc, int version)
+    {
+        var materials = new FilteredElementCollector(doc).OfClass(typeof(Material)).Cast<Material>()
+            .GroupBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var versionName = Env.Settings.Parameters.Version3D;
+
+        foreach (var symbol in SymbolsOf(doc, BuiltInCategory.OST_ElectricalFixtures, Env.Settings.Families.Board.FamilyName))
+        {
+            foreach (var (param, name) in DefaultMaterials)
+            {
+                var p = symbol.LookupParameter(param);
+                if (p == null || p.IsReadOnly || p.StorageType != StorageType.ElementId) continue;
+                var current = doc.GetElement(p.AsElementId()) as Material;
+                if (current != null && !OldMaterials.Contains(current.Name)) continue;
+                if (materials.TryGetValue(name, out var m)) p.Set(m.Id);
+            }
+            var v = symbol.LookupParameter(versionName);
+            if (v != null && !v.IsReadOnly && v.StorageType == StorageType.Integer && v.AsInteger() < version)
+                v.Set(version);
+        }
+    }
+
     // ------------------------------------------------------------------------ tag
 
     /// <summary>The tag type to use: the one picked in the panel, else settings.families.tag.typeName.</summary>

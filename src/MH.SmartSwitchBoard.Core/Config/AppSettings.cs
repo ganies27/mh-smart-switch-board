@@ -39,6 +39,8 @@ public sealed class ParameterNames
     public string SlotFormat { get; set; } = "SB Slot {0:00}";
     public string Columns { get; set; } = "SB Columns";
     public string Rows { get; set; } = "SB Rows";
+    /// <summary>Type parameter: which version of the 3D plate the family in the project has.</summary>
+    public string Version3D { get; set; } = "SB 3D Version";
 
     public string SlotName(int number) => string.Format(System.Globalization.CultureInfo.InvariantCulture, SlotFormat, number);
 

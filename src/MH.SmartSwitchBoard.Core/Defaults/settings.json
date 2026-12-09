@@ -31,7 +31,8 @@
     // 3D plate parameters on the family (one per module position, plus the grid size).
     "slotFormat": "SB Slot {0:00}",
     "columns": "SB Columns",
-    "rows": "SB Rows"
+    "rows": "SB Rows",
+    "version3D": "SB 3D Version"
   },
 
   // Realistic 3D plate: in 3D views each board shows its real switches, sockets, regulators

@@ -38,10 +38,12 @@ If Windows blocks the DLL (downloaded zip): right-click the zip → Properties �
 | **Assign Dimensions** | Separate button, as requested. Plan: chain along the wall (wall end → boards → wall end). Section / elevation: height above the level. Running it again replaces its own dimensions (they carry the comment `MH_SB_AUTO_DIM`); your own dimensions are never touched. |
 | **Create Schedule** | "Switch Board Schedule": ID · Modules · Switches 6/16/20 A · Sockets 6/16/20 A · Height. Live (updates by itself). If it already exists you can open it or recreate it, never a duplicate. |
 | **Export BOM** | Whole project → Excel (A4 landscape, print-ready): switches, sockets, GI boxes, cover plates, blank plates. Warns about boards that could not be sized. |
-| **Update 3D** | 3D views show each board's real plate: rocker switches (red indicator on 16/20 A), 3-pin sockets, regulator knobs and blank plates, in the order and rows the counts give. Plans, sections and elevations keep the green symbol. New and edited boards update by themselves; this button upgrades older projects (it reloads the 3D family if needed, keeping every board's values) and refreshes all boards, e.g. after changing `model3D.order`. |
+| **Update 3D** | 3D views show each board's real plate in white plastic: a rounded plate with a module frame for every device, tilted rocker switches (red indicator on 16/20 A), 5-pin 6 A and 3-pin 16/20 A sockets, regulator knobs with speed marks and blank plates, in the order and rows the counts give. Plans, sections and elevations keep the green symbol. New and edited boards update by themselves; this button upgrades older projects (it reloads the family when the project's copy is older than the add-in's, keeping every board's values, and switches the boards to the new materials) and refreshes all boards, e.g. after changing `model3D.order`. |
 | panel → **Fix IDs** | After copy/paste two boards can share an ID. This renumbers the later one (you confirm the list first). |
 
-![3D plate in Revit: 12M board with switches, regulator and 16 A sockets](docs/3d-plate.png)
+![3D plate in Revit (Realistic view): 12M board with switches, regulator and 16 A sockets](docs/3d-plate.png)
+
+![24M board with every device type](docs/3d-plate-24m.png)
 
 **Rules built in**
 

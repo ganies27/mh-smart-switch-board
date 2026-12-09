@@ -160,6 +160,20 @@ internal static class BoardModel
         ParamUtil.Find(fi, Env.Settings.Parameters.SlotName(1)) != null;
 
     /// <summary>
+    /// Version of the 3D plate in the family shipped with this add-in ("SB 3D Version").
+    /// 1 = first 3D plate (no version parameter), 2 = realistic devices, rounded plate edge, render materials.
+    /// </summary>
+    public const int Current3DVersion = 2;
+
+    /// <summary>3D plate version of the board's family in the project: 0 = no 3D plate at all.</summary>
+    public static int Family3DVersion(FamilyInstance fi)
+    {
+        if (!Has3DSlots(fi)) return 0;
+        var p = ParamUtil.Find(fi.Symbol, Env.Settings.Parameters.Version3D);
+        return p == null || p.StorageType != StorageType.Integer ? 1 : Math.Max(1, p.AsInteger());
+    }
+
+    /// <summary>
     /// Write the 3D plate layout: grid size plus one device code per module position.
     /// Returns false if the family has no slots (older family) or 3D is switched off in settings.
     /// </summary>
