@@ -169,8 +169,14 @@ internal static class BoardModel
     public static int Family3DVersion(FamilyInstance fi)
     {
         if (!Has3DSlots(fi)) return 0;
-        var p = ParamUtil.Find(fi.Symbol, Env.Settings.Parameters.Version3D);
-        return p == null || p.StorageType != StorageType.Integer ? 1 : Math.Max(1, p.AsInteger());
+        return Math.Max(1, Symbol3DVersion(fi.Symbol));
+    }
+
+    /// <summary>"SB 3D Version" of a board type; 0 when the type has no such parameter (older family).</summary>
+    public static int Symbol3DVersion(FamilySymbol symbol)
+    {
+        var p = symbol.LookupParameter(Env.Settings.Parameters.Version3D);
+        return p == null || p.StorageType != StorageType.Integer ? 0 : p.AsInteger();
     }
 
     /// <summary>

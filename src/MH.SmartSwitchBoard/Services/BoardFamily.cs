@@ -36,6 +36,10 @@ internal static class BoardFamily
                 $"Revit could not reload \"{fam.File}\". The family may have been saved in a newer Revit than this one.");
     }
 
+    /// <summary>All types of the board family in the project (empty if the family is not loaded).</summary>
+    public static List<FamilySymbol> BoardSymbols(Document doc) =>
+        SymbolsOf(doc, BuiltInCategory.OST_ElectricalFixtures, Env.Settings.Families.Board.FamilyName);
+
     /// <summary>Material the family ships with for each material parameter (version 2 and later).</summary>
     private static readonly (string Param, string Material)[] DefaultMaterials =
     {

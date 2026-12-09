@@ -40,6 +40,9 @@
   "model3D": {
     // false = do not write the slot parameters (the board then shows only blank plates in 3D).
     "enabled": true,
+    // true = Place and Edit reload the board family by themselves when this project has an older one
+    // (no 3D plate, or an older 3D look). Boards keep their values. false = only the "Update 3D" button does it.
+    "autoUpgrade": true,
     // Device order on the plate, left to right, top row first. A 2-module device is never split
     // over two rows. Names: Switch6, Switch16, Switch20, Regulator1M, Regulator2M, Socket6, Socket16, Socket20
     "order": ["Switch6", "Switch16", "Switch20", "Regulator1M", "Regulator2M", "Socket6", "Socket16", "Socket20"]

@@ -71,6 +71,12 @@ public sealed class Model3DSettings
     /// <summary>false = the add-in leaves the slot parameters alone.</summary>
     public bool Enabled { get; set; } = true;
 
+    /// <summary>
+    /// true = Place / Edit quietly reload the board family when the project's copy is older than the
+    /// add-in's (no 3D plate, or an older 3D look), so new boards always get the current look.
+    /// </summary>
+    public bool AutoUpgrade { get; set; } = true;
+
     /// <summary>Device order on the plate, left to right, top row first.</summary>
     public List<string> Order { get; set; } = new(SlotLayout.DefaultOrder);
 }

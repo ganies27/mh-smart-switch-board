@@ -27,6 +27,10 @@ internal static class PlaceBoardAction
         var doc = uiDoc.Document;
         Ctx.RequireModelView(doc.ActiveView);
 
+        // A project started with an older board family (no 3D plate, or an older 3D look) is upgraded
+        // first, so the boards placed now get the current look (settings.json "model3D.autoUpgrade").
+        Board3DUpgrade.AutoUpgrade(doc);
+
         // Loads the .rfa from the add-in's Families folder if the project does not have it yet.
         var symbol = BoardFamily.GetBoardSymbol(doc);
 
@@ -186,6 +190,9 @@ internal static class EditBoardAction
     {
         var uiDoc = Ctx.RequireDocument(uiApp);
         var doc = uiDoc.Document;
+
+        // Same as Place: bring an older board family up to the current 3D look first.
+        Board3DUpgrade.AutoUpgrade(doc);
 
         // Boards already selected in Revit are edited directly; otherwise ask for a click.
         var boards = uiDoc.Selection.GetElementIds()
