@@ -17,7 +17,9 @@ Lessons learned while building it (worth knowing if you edit this):
     2-module devices extend that way.
   * Inside a wall-hosted family, only constraints tied to the wall-face plane ("Back") follow the
     real wall thickness in a project. The device face is therefore a reference plane locked 28 mm
-    from "Back" (green box: 25 mm proud + 3 mm white plate), not chained from other geometry.
+    from "Back" (green box: 25 mm proud + 3 mm), not chained from other geometry.
+  * A solid cannot be hidden in 3D only, so the green box is covered in 3D by a slightly bigger
+    white 3D-only solid instead.
 """
 from pyrevit import HOST_APP
 from Autodesk.Revit.DB import *
@@ -333,8 +335,10 @@ def upgrade_board():
                 fm.Set(P[n], material(bdoc, mname, rgb))
         t.Commit()
 
-        # white plate on the box front + the device face plane, locked to the wall face ("Back")
-        t = tx(bdoc, "plate")
+        # Device face plane, locked 28 mm from the wall face ("Back"), and a white 3D-only cover:
+        # 1 mm bigger than the green box on every side, from the wall face to the device face, so in
+        # 3D views it hides the green box completely (plans/elevations still show the box).
+        t = tx(bdoc, "cover")
         dev_face_y = BOX["front_y"] + 3.0
         rp = bdoc.FamilyCreate.NewReferencePlane(XYZ(mm(300), mm(dev_face_y), 0), XYZ(mm(-50), mm(dev_face_y), 0), XYZ.BasisZ, plan)
         rp.Name = "SB Device Face"
@@ -344,20 +348,27 @@ def upgrade_board():
         ra.Append(rp.GetReference())
         d = bdoc.FamilyCreate.NewDimension(plan, Line.CreateBound(XYZ(mm(250), mm(75), 0), XYZ(mm(250), mm(dev_face_y), 0)), ra)
         d.IsLocked = True
-        sp = SketchPlane.Create(bdoc, Plane.CreateByNormalAndOrigin(XYZ.BasisY, XYZ(0, mm(BOX["front_y"]), 0)))
+        wall_face_y = 75.0
+        sp = SketchPlane.Create(bdoc, Plane.CreateByNormalAndOrigin(XYZ.BasisY, XYZ(0, mm(wall_face_y), 0)))
         prof = CurveArrArray()
         prof.Append(rect((BOX["x0"] + BOX["x1"]) / 2, (BOX["z0"] + BOX["z1"]) / 2,
-                         BOX["x1"] - BOX["x0"], BOX["z1"] - BOX["z0"], BOX["front_y"]))
-        plate = bdoc.FamilyCreate.NewExtrusion(True, prof, sp, mm(3))
-        three_d_only(plate)
-        fm.AssociateElementParameterToFamilyParameter(plate.get_Parameter(BuiltInParameter.MATERIAL_ID_PARAM), P["SB Plate Material"])
+                         BOX["x1"] - BOX["x0"] + 2, BOX["z1"] - BOX["z0"] + 2, wall_face_y))
+        cover = bdoc.FamilyCreate.NewExtrusion(True, prof, sp, mm(dev_face_y - wall_face_y))
+        three_d_only(cover)
+        fm.AssociateElementParameterToFamilyParameter(cover.get_Parameter(BuiltInParameter.MATERIAL_ID_PARAM), P["SB Plate Material"])
         bdoc.Regenerate()
-        bpl, ppl = planar_faces(box, plan), planar_faces(plate, plan)
-        bdoc.FamilyCreate.NewAlignment(plan, bpl[(0, 1, 0)], ppl[(0, -1, 0)]).IsLocked = True
-        bdoc.FamilyCreate.NewAlignment(plan, rp.GetReference(), ppl[(0, 1, 0)]).IsLocked = True
-        bf, pf = planar_faces(box, front), planar_faces(plate, front)
-        for key in ((-1, 0, 0), (1, 0, 0), (0, 0, 1), (0, 0, -1)):       # plate follows width / height
-            bdoc.FamilyCreate.NewAlignment(front, bf[key], pf[key]).IsLocked = True
+        cpl = planar_faces(cover, plan)
+        bdoc.FamilyCreate.NewAlignment(plan, back.GetReference(), cpl[(0, -1, 0)]).IsLocked = True
+        bdoc.FamilyCreate.NewAlignment(plan, rp.GetReference(), cpl[(0, 1, 0)]).IsLocked = True
+        bf, cf = planar_faces(box, front), planar_faces(cover, front)
+        # locked 1 mm gaps to the box sides, so the cover follows width / height
+        for key, (p0, p1) in (((-1, 0, 0), ((60, 80), (70, 80))), ((1, 0, 0), ((180, 80), (190, 80))),
+                              ((0, 0, 1), ((40, 50), (40, 65))), ((0, 0, -1), ((40, -65), (40, -50)))):
+            ra = ReferenceArray()
+            ra.Append(bf[key])
+            ra.Append(cf[key])
+            line = Line.CreateBound(XYZ(mm(p0[0]), mm(110), mm(p0[1])), XYZ(mm(p1[0]), mm(110), mm(p1[1])))
+            bdoc.FamilyCreate.NewDimension(front, line, ra).IsLocked = True
         t.Commit()
 
         t = tx(bdoc, "slots")

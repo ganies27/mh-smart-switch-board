@@ -11,6 +11,7 @@ MH_Smart_Switch_Board            board family (your parameters kept)
  ├─ SB Columns, SB Rows          grid of the plate, written by the add-in
  ├─ SB Slot 01 … SB Slot 24      what sits in each module position, written by the add-in
  ├─ SB Module Pitch / Row Pitch  spacing of the positions (type parameters)
+ ├─ white cover (3D only)        1 mm bigger than the green box, hides it in 3D views
  └─ 24 × MH_SB_Slot              one per position; "SB Index" = 1 … 24
        │  works out its own column/row from Index, Columns and Rows (Revit formulas)
        │  and moves its reference plane "SB Position X" there
